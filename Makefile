@@ -1,4 +1,4 @@
-SIMULATOR ?= iPhone 17 Pro
+SIMULATOR ?= iPhone 18 Pro
 
 .PHONY: ui-tests
 
