@@ -240,7 +240,7 @@ extension Loader: View {
 	public var body: some View {
 
 		Group {
-			switch ( Binding( Bindable( model ).output ), model.failure ) {
+			switch ( model.outputBinding, model.failure ) {
 
 			case ( let binding?, _ ):
 				content( binding, model.contentState )

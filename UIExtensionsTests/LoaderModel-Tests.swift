@@ -294,6 +294,64 @@ struct `Loader model` {
 		await pending.resume( returning: 2 )
 		await task.value
 	}
+
+	// MARK: Output binding
+
+	@Test
+	func `Output binding is nil without output`() {
+		#expect( model.outputBinding == nil )
+	}
+
+	@Test
+	func `Output binding reads and updates the output`() async throws {
+		await model.load( 0, reason: .appear, options: [] ) { _ in 1 }.value
+
+		let binding = try #require( model.outputBinding )
+		#expect( binding.wrappedValue == 1 )
+
+		binding.wrappedValue = 42
+		#expect( model.output == 42 )
+		#expect( binding.wrappedValue == 42 )
+	}
+
+	@Test
+	func `Reading a captured output binding after a clearing reload returns the last value`() async throws {
+		let pending = PendingLoads()
+		await model.load( 0, reason: .appear, options: [] ) { _ in 1 }.value
+		let binding = try #require( model.outputBinding )
+
+		let task = model.load( 1, reason: .reload, options: .clearOnReload, action: pending.action )
+		#expect( model.output == nil )
+		#expect( binding.wrappedValue == 1 )
+
+		await pending.resume( returning: 2 )
+		await task.value
+	}
+
+	@Test
+	func `Writing to a captured output binding after a clearing reload is ignored`() async throws {
+		let pending = PendingLoads()
+		await model.load( 0, reason: .appear, options: [] ) { _ in 1 }.value
+		let binding = try #require( model.outputBinding )
+
+		let task = model.load( 1, reason: .reload, options: .clearOnReload, action: pending.action )
+		binding.wrappedValue = 99
+		#expect( model.output == nil )
+
+		await pending.resume( returning: 2 )
+		await task.value
+		#expect( model.output == 2 )
+	}
+
+	@Test
+	func `Writing to a captured output binding after a newer load is ignored`() async throws {
+		await model.load( 0, reason: .appear, options: [] ) { _ in 1 }.value
+		let binding = try #require( model.outputBinding )
+
+		await model.load( 1, reason: .reload, options: .clearOnReload ) { _ in 2 }.value
+		binding.wrappedValue = 99
+		#expect( model.output == 2 )
+	}
 }
 
 struct `Loader content state` {

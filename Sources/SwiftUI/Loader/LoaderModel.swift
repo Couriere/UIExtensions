@@ -51,7 +51,7 @@ final class LoaderModel<Input, Output> where Input: Equatable & Sendable, Output
 	}
 
 	/// The result of the last successful load.
-	var output: Output?
+	private( set ) var output: Output?
 
 	/// The error thrown by the last load, if it failed.
 	private( set ) var failure: Error?
@@ -77,6 +77,22 @@ final class LoaderModel<Input, Output> where Input: Equatable & Sendable, Output
 			state.insert( .justLoaded )
 		}
 		return state
+	}
+
+	/// A binding to the current output, or `nil` when no output is loaded.
+	var outputBinding: Binding<Output>? {
+		guard let current = output else { return nil }
+		let currentTask = task
+		return Binding(
+			get: {
+				guard self.task == currentTask, let output = self.output else { return current }
+				return output
+			},
+			set: {
+				guard self.task == currentTask, self.output != nil else { return }
+				self.output = $0
+			},
+		)
 	}
 
 	/// Starts loading when the view appears if the current state and options require it.
