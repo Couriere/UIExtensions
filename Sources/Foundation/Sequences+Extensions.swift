@@ -128,6 +128,23 @@ extension Sequence {
 		first { $0[keyPath: keypath] == value }
 	}
 
+	/// Returns the first element in the collection where the value at the
+	/// specified `keypath` equals the given optional `value`.
+	/// Returns `nil` when `value` is `nil`.
+	///
+	/// - Parameters:
+	///   - keypath: A `KeyPath` to compare.
+	///   - value: The optional value to match against.
+	/// - Returns: The first element where `keypath` equals `value`, or `nil`
+	/// if none is found or `value` is `nil`.
+	@inlinable
+	public func first<T>(
+		_ keypath: KeyPath<Element, T>,
+		equalTo value: T?,
+	) -> Element? where T: Equatable {
+		first { $0[keyPath: keypath] == value }
+	}
+
 	/// Returns an array of elements where the value at the specified `keypath`
 	/// matches the given `value`.
 	/// - Parameters:
@@ -138,6 +155,22 @@ extension Sequence {
 	public func filter<T>(
 		_ keypath: KeyPath<Element, T>,
 		equalTo value: T,
+	) -> [ Element ] where T: Equatable {
+		filter { $0[keyPath: keypath] == value }
+	}
+
+	/// Returns an array of elements where the value at the specified `keypath`
+	/// matches the given optional `value`.
+	/// Returns an empty array when `value` is `nil`.
+	///
+	/// - Parameters:
+	///   - keypath: A `KeyPath` to compare.
+	///   - value: The optional value to match against.
+	/// - Returns: An array of elements where the `keypath` equals `value`.
+	@inlinable
+	public func filter<T>(
+		_ keypath: KeyPath<Element, T>,
+		equalTo value: T?,
 	) -> [ Element ] where T: Equatable {
 		filter { $0[keyPath: keypath] == value }
 	}
@@ -166,6 +199,16 @@ extension Sequence {
 	public func contains<T>(
 		_ keypath: KeyPath<Element, T>,
 		equalTo value: T,
+	) -> Bool where T: Equatable {
+		contains { $0[ keyPath: keypath ] == value }
+	}
+
+	/// Checks if any element has a value at `keypath` equal to the given optional `value`.
+	/// Returns `false` when `value` is `nil`.
+	@inlinable
+	public func contains<T>(
+		_ keypath: KeyPath<Element, T>,
+		equalTo value: T?,
 	) -> Bool where T: Equatable {
 		contains { $0[ keyPath: keypath ] == value }
 	}
@@ -264,6 +307,23 @@ extension Collection {
 	public func firstIndex<T>(
 		_ keypath: KeyPath<Element, T>,
 		equalTo value: T,
+	) -> Index? where T: Equatable {
+		firstIndex { $0[ keyPath: keypath ] == value }
+	}
+
+	/// Returns the index of the first element in the collection where the value
+	/// at the specified `keypath` equals the given optional `value`.
+	/// Returns `nil` when `value` is `nil`.
+	///
+	/// - Parameters:
+	///   - keypath: A `KeyPath` to compare.
+	///   - value: The optional value to match against.
+	/// - Returns: The index of the first element where `keypath` equals `value`,
+	/// or `nil` if none is found or `value` is `nil`.
+	@inlinable
+	public func firstIndex<T>(
+		_ keypath: KeyPath<Element, T>,
+		equalTo value: T?,
 	) -> Index? where T: Equatable {
 		firstIndex { $0[ keyPath: keypath ] == value }
 	}

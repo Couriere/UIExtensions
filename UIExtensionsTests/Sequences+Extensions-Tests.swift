@@ -60,6 +60,28 @@ struct SequencesExtensionsTests {
 	}
 
 	@Test
+	func `key path equal to optional value`() {
+		let items = (0..<10).map { Item(id: $0, value: $0 * 10, isActive: $0.isMultiple(of: 2)) }
+		let present: Int? = 3
+		let missing: Int? = 42
+		let none: Int? = nil
+
+		#expect(items.contains(\.id, equalTo: present))
+		#expect(!items.contains(\.id, equalTo: missing))
+		#expect(!items.contains(\.id, equalTo: none))
+
+		#expect(items.first(\.id, equalTo: present)?.value == 30)
+		#expect(items.first(\.id, equalTo: missing) == nil)
+		#expect(items.first(\.id, equalTo: none) == nil)
+
+		#expect(items.filter(\.id, equalTo: present).map(\.id) == [3])
+		#expect(items.filter(\.id, equalTo: none).isEmpty)
+
+		#expect(items.firstIndex(\.id, equalTo: present) == 3)
+		#expect(items.firstIndex(\.id, equalTo: none) == nil)
+	}
+
+	@Test
 	func `sorted key path properties`() {
 		for _ in 0..<1000 {
 			let count = Int.random(in: 10...100)
